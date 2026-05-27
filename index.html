@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who Am I?</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--lime:#C6FF33;--ink:#111111;--violet:#4F44E0;--pink:#FF4FCA;--green:#22C55E;--red:#EF4444}
+body{font-family:'Inter',sans-serif;background:#0A0A0A;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+.header{background:#111;padding:10px 20px;display:flex;align-items:center;border-bottom:1px solid #1e1e1e;flex-shrink:0}
+.badge{background:var(--pink);color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:7px 18px;border-radius:999px}
+
+/* BUTTONS */
+.btn-primary{background:var(--lime);color:#111;border:none;padding:12px 28px;border-radius:999px;font-size:15px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:opacity .2s;font-family:'Inter',sans-serif}
+.btn-primary:hover{opacity:.85}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1.5px solid #333;color:#666;padding:10px 22px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.btn-ghost:hover{border-color:#fff;color:#fff}
+
+/* ── SETUP ── */
+#upload-screen{padding:24px 20px;max-width:100%;margin:0 auto;width:100%;overflow-y:auto}
+.screen-title{font-size:26px;font-weight:900;letter-spacing:-0.03em;margin-bottom:6px;color:#fff}
+.screen-sub{font-size:14px;color:#555;line-height:1.55;margin-bottom:20px}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.setup-card{background:#141414;border-radius:16px;padding:16px;border:1.5px solid #222}
+.setup-card.full{grid-column:1/-1}
+.card-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#444;margin-bottom:10px}
+
+.img-drop{border:2px dashed #2a2a2a;border-radius:12px;padding:20px 12px;text-align:center;cursor:pointer;transition:all .2s;background:#1a1a1a}
+.img-drop:hover,.img-drop.drag{border-color:var(--lime);background:#111e05}
+.img-drop .icon{font-size:26px;margin-bottom:6px}
+.img-drop p{font-size:12px;color:#444;font-weight:500}
+.img-drop input{display:none}
+.img-preview{width:100%;height:120px;object-fit:cover;border-radius:10px;display:none}
+.file-name{font-size:11px;font-weight:700;color:var(--violet);margin-top:6px;display:none}
+.btn-remove{display:none;margin-top:8px;background:transparent;border:1.5px solid #333;color:#555;padding:5px 14px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.btn-remove:hover{border-color:var(--red);color:var(--red)}
+
+.setup-input{width:100%;border:1.5px solid #222;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;font-family:'Inter',sans-serif;outline:none;transition:border .2s;background:#1a1a1a;color:#fff}
+.setup-input::placeholder{color:#333}
+.setup-input:focus{border-color:var(--lime)}
+
+/* AI prompt */
+.ai-bar{background:#0d1a0d;border:1.5px solid #1a3a1a;border-radius:12px;margin-bottom:12px;overflow:hidden}
+.ai-bar-header{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;cursor:pointer;user-select:none}
+.ai-bar-title{font-size:12px;font-weight:700;color:#1DB954;display:flex;align-items:center;gap:6px}
+.ai-bar-title span{font-size:11px;color:#2d5a2d;font-weight:500}
+.ai-chevron{font-size:11px;color:#2d5a2d;transition:transform .2s}
+.ai-chevron.open{transform:rotate(180deg)}
+.ai-bar-body{display:none;padding:0 14px 14px}
+.ai-bar-body.open{display:block}
+.prompt-box{background:#0a120a;border:1.5px solid #1a3a1a;border-radius:8px;padding:10px 12px;font-size:11px;line-height:1.65;color:#777;font-family:'Inter',sans-serif;white-space:pre-wrap;margin-bottom:10px}
+.btn-copy{background:var(--lime);color:#111;border:none;padding:7px 16px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Inter',sans-serif}
+.copy-confirm{font-size:11px;color:var(--green);font-weight:700;margin-left:8px;opacity:0;transition:opacity .3s}
+
+.clue-area{width:100%;border:1.5px solid #222;border-radius:10px;padding:10px 14px;font-family:'Inter',sans-serif;font-size:12px;line-height:1.65;resize:vertical;outline:none;transition:border .2s;background:#1a1a1a;color:#fff}
+.clue-area::placeholder{color:#333}
+.clue-area:focus{border-color:var(--lime)}
+.hint-note{font-size:10px;color:#333;margin-top:5px;font-weight:500}
+
+/* ── GAME ── */
+#game-screen{display:none;flex-direction:column;flex:1;background:#0A0A0A;overflow:hidden;height:100vh}
+.game-inner{display:grid;grid-template-columns:1fr 1fr;height:calc(100vh - 46px)}
+
+.img-side{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
+.mystery-img{width:100%;height:100%;object-fit:cover;transition:filter 1.2s ease}
+.clue-count-badge{position:absolute;top:16px;left:16px;background:rgba(0,0,0,.7);color:var(--lime);font-size:11px;font-weight:800;padding:5px 12px;border-radius:999px;letter-spacing:.08em;text-transform:uppercase}
+
+.clues-side{background:#111;padding:20px;display:flex;flex-direction:column;border-left:1px solid #1e1e1e;overflow-y:auto}
+.who-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#333;margin-bottom:5px}
+.who-title{font-size:22px;font-weight:900;color:#fff;margin-bottom:18px;letter-spacing:-0.02em}
+.clues-list{flex:1;display:flex;flex-direction:column;gap:8px;margin-bottom:16px;overflow-y:auto}
+.clue-item{background:#1a1a1a;border-radius:10px;padding:11px 13px;border-left:3px solid var(--lime);animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.clue-num{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);margin-bottom:3px}
+.clue-text{font-size:13px;font-weight:600;color:rgba(255,255,255,.85);line-height:1.45}
+.clues-empty{font-size:12px;color:#333;font-weight:600;text-align:center;padding:20px 0;flex:1;display:flex;align-items:center;justify-content:center}
+.game-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.btn-next-clue{background:var(--lime);color:#111;border:none;padding:12px;border-radius:12px;font-size:14px;font-weight:900;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity .2s}
+.btn-next-clue:hover{opacity:.85}
+.btn-next-clue:disabled{opacity:.25;cursor:not-allowed}
+.btn-reveal-answer{background:transparent;border:1.5px solid #2a2a2a;color:#444;padding:10px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.btn-reveal-answer:hover{border-color:#555;color:#aaa}
+
+/* ── REVEAL ── */
+#reveal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;align-items:center;justify-content:center;padding:24px}
+.reveal-card{background:#141414;border-radius:20px;width:100%;max-width:760px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.8);animation:popIn .4s cubic-bezier(.34,1.56,.64,1);display:grid;grid-template-columns:1fr 1fr}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.reveal-img{width:100%;height:100%;object-fit:cover;min-height:300px;display:block}
+.reveal-body{padding:28px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.reveal-eyebrow{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#444}
+.reveal-name{font-size:30px;font-weight:900;letter-spacing:-0.03em;color:#fff;line-height:1.1}
+.reveal-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="badge">🕵️ WHO AM I?</div>
+</div>
+
+<!-- SETUP -->
+<div id="upload-screen">
+  <h1 class="screen-title">Who Am I?</h1>
+  <p class="screen-sub">Upload an image, enter the character's name and clues — then project to your class.</p>
+
+  <div class="setup-grid">
+    <div class="setup-card">
+      <div class="card-label">Character image</div>
+      <div class="img-drop" id="img-drop" onclick="document.getElementById('img-input').click()" ondragover="dz(event,'drag')" ondragleave="dz(event,'')" ondrop="dropImg(event)">
+        <div class="icon">🖼️</div>
+        <p>Click or drop an image</p>
+        <input type="file" id="img-input" accept="image/*" onchange="handleImg(event)">
+      </div>
+      <img class="img-preview" id="img-preview">
+      <div class="file-name" id="file-name"></div>
+      <button class="btn-remove" id="btn-remove" onclick="removeImg()">✕ Remove</button>
+    </div>
+
+    <div class="setup-card" style="display:flex;flex-direction:column;justify-content:center;gap:14px">
+      <div>
+        <div class="card-label">Character name</div>
+        <input class="setup-input" id="char-name" type="text" placeholder="e.g. Marie Curie" oninput="checkReady()">
+        <p style="font-size:11px;color:#333;margin-top:6px;font-weight:500">Hidden until you reveal the answer.</p>
+      </div>
+    </div>
+
+    <div class="setup-card full">
+      <div class="card-label">Clues</div>
+      <div class="ai-bar">
+        <div class="ai-bar-header" onclick="togglePrompt()">
+          <div class="ai-bar-title">✦ Generate clues with AI <span>Copy prompt into Claude or ChatGPT</span></div>
+          <div class="ai-chevron" id="ai-chevron">▼</div>
+        </div>
+        <div class="ai-bar-body" id="ai-prompt-body">
+          <div class="prompt-box" id="prompt-box">Enter character name above first.</div>
+          <button class="btn-copy" onclick="copyPrompt()">Copy prompt</button>
+          <span class="copy-confirm" id="copy-confirm">✓ Copied!</span>
+        </div>
+      </div>
+      <textarea class="clue-area" id="manual-clues" rows="5" placeholder="One clue per line — start vague, get more specific:
+I was born in the 19th century in Eastern Europe.
+I was a pioneering scientist.
+I won the Nobel Prize twice.
+I discovered two new elements.
+My initials are M.C." oninput="checkReady()"></textarea>
+      <p class="hint-note">One clue per line. First clue shown first.</p>
+    </div>
+  </div>
+
+  <button class="btn-primary" id="launch-btn" onclick="launch()" disabled>Launch →</button>
+</div>
+
+<!-- GAME -->
+<div id="game-screen">
+  <div class="game-inner">
+    <div class="img-side">
+      <img class="mystery-img" id="mystery-img" src="">
+      <div class="clue-count-badge" id="clue-count-badge">🕵️ Who Am I?</div>
+    </div>
+    <div class="clues-side">
+      <div class="who-label">Who Am I?</div>
+      <div class="who-title">?????</div>
+      <div class="clues-list" id="clues-list">
+        <div class="clues-empty">Clues will appear here…</div>
+      </div>
+      <div class="game-btns">
+        <button class="btn-next-clue" id="btn-next-clue" onclick="nextClue()">Reveal next clue →</button>
+        <button class="btn-reveal-answer" onclick="revealAnswer()">🏁 Reveal answer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REVEAL -->
+<div id="reveal-overlay">
+  <div class="reveal-card">
+    <img class="reveal-img" id="reveal-img">
+    <div class="reveal-body">
+      <div class="reveal-eyebrow">The answer was…</div>
+      <div class="reveal-name" id="reveal-name"></div>
+      <div class="reveal-btns">
+        <button class="btn-primary" onclick="playAgain()">Play again</button>
+        <button class="btn-ghost" onclick="goSetup()">New character</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var imgDataUrl = '', clues = [], curClue = 0, charName = '', promptOpen = false;
+
+function getPromptText() {
+  var name = document.getElementById('char-name').value.trim() || '[CHARACTER NAME]';
+  return 'I\'m creating a "Who Am I?" classroom quiz for GCSE students. Generate exactly 5 clues for: ' + name + '\n\nRules:\n- One clue per line, no numbering\n- Start very vague (era, continent, broad field)\n- Get progressively more specific\n- Final clue should be nearly obvious\n- Medium difficulty\n- Never mention "' + name + '"\n- One sentence each\n\nJust output the 5 clues, nothing else.';
+}
+function updatePrompt() { document.getElementById('prompt-box').textContent = getPromptText(); }
+function togglePrompt() {
+  promptOpen = !promptOpen;
+  document.getElementById('ai-prompt-body').className = 'ai-bar-body' + (promptOpen ? ' open' : '');
+  document.getElementById('ai-chevron').className = 'ai-chevron' + (promptOpen ? ' open' : '');
+  updatePrompt();
+}
+function copyPrompt() {
+  navigator.clipboard.writeText(getPromptText()).then(function() {
+    var c = document.getElementById('copy-confirm'); c.style.opacity='1';
+    setTimeout(function(){c.style.opacity='0';}, 2000);
+  });
+}
+
+function dz(e,cls){e.preventDefault();document.getElementById('img-drop').className='img-drop'+(cls?' '+cls:'');}
+function dropImg(e){e.preventDefault();dz(e,'');var f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadImg(f);}
+function handleImg(e){var f=e.target.files[0];if(f)loadImg(f);}
+function loadImg(file){
+  var r=new FileReader();
+  r.onload=function(ev){
+    imgDataUrl=ev.target.result;
+    document.getElementById('img-preview').src=imgDataUrl;
+    document.getElementById('img-preview').style.display='block';
+    document.getElementById('img-drop').style.display='none';
+    document.getElementById('file-name').textContent='📎 '+file.name;
+    document.getElementById('file-name').style.display='block';
+    document.getElementById('btn-remove').style.display='inline-block';
+    checkReady();
+  };
+  r.readAsDataURL(file);
+}
+function removeImg(){
+  imgDataUrl='';
+  document.getElementById('img-preview').style.display='none';
+  document.getElementById('img-preview').src='';
+  document.getElementById('file-name').style.display='none';
+  document.getElementById('btn-remove').style.display='none';
+  document.getElementById('img-drop').style.display='block';
+  document.getElementById('img-input').value='';
+  checkReady();
+}
+function checkReady(){
+  updatePrompt();
+  var ok=!!imgDataUrl && document.getElementById('char-name').value.trim() && document.getElementById('manual-clues').value.trim();
+  document.getElementById('launch-btn').disabled=!ok;
+}
+
+function launch(){
+  charName=document.getElementById('char-name').value.trim();
+  clues=document.getElementById('manual-clues').value.trim().split('\n').map(function(l){return l.trim();}).filter(Boolean);
+  curClue=0;
+  document.getElementById('upload-screen').style.display='none';
+  document.getElementById('game-screen').style.display='flex';
+  document.getElementById('mystery-img').src=imgDataUrl;
+  document.getElementById('reveal-img').src=imgDataUrl;
+  document.getElementById('reveal-name').textContent=charName;
+  document.getElementById('clues-list').innerHTML='<div class="clues-empty">Clues will appear here…</div>';
+  document.getElementById('clue-count-badge').textContent='🕵️ Who Am I?';
+  document.getElementById('btn-next-clue').disabled=false;
+  document.getElementById('btn-next-clue').textContent='Reveal next clue →';
+  applyBlur();
+}
+
+function applyBlur(){
+  var total=clues.length;
+  var blur=Math.max(0,28-(curClue/total)*28);
+  var brightness=0.45+(curClue/total)*0.55;
+  document.getElementById('mystery-img').style.filter='blur('+blur+'px) brightness('+brightness+')';
+}
+
+function nextClue(){
+  if(curClue>=clues.length)return;
+  var list=document.getElementById('clues-list');
+  if(curClue===0)list.innerHTML='';
+  var div=document.createElement('div');
+  div.className='clue-item';
+  div.innerHTML='<div class="clue-num">Clue '+(curClue+1)+'</div><div class="clue-text">'+clues[curClue]+'</div>';
+  list.appendChild(div);
+  list.scrollTop=list.scrollHeight;
+  curClue++;
+  applyBlur();
+  document.getElementById('clue-count-badge').textContent='Clue '+curClue+' of '+clues.length;
+  if(curClue>=clues.length){
+    document.getElementById('btn-next-clue').disabled=true;
+    document.getElementById('btn-next-clue').textContent='All clues shown';
+  }
+}
+
+function revealAnswer(){
+  document.getElementById('mystery-img').style.filter='blur(0px) brightness(1)';
+  document.getElementById('reveal-overlay').style.display='flex';
+}
+
+function playAgain(){
+  curClue=0;
+  document.getElementById('reveal-overlay').style.display='none';
+  document.getElementById('clues-list').innerHTML='<div class="clues-empty">Clues will appear here…</div>';
+  document.getElementById('clue-count-badge').textContent='🕵️ Who Am I?';
+  document.getElementById('btn-next-clue').disabled=false;
+  document.getElementById('btn-next-clue').textContent='Reveal next clue →';
+  applyBlur();
+}
+
+function goSetup(){
+  document.getElementById('reveal-overlay').style.display='none';
+  document.getElementById('game-screen').style.display='none';
+  document.getElementById('upload-screen').style.display='block';
+}
+</script>
+</body>
+</html>
